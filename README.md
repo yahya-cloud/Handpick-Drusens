@@ -30,31 +30,29 @@ Clicking a candidate that already has the selected label clears it. With **Lasso
 A method from [1] generates the drusen candidates.
 
 - The sRGB image is converted to CIE L\*C\*h\*. L\* is lightness, C\* is chroma, and h\* is the hue angle. Only L\* is changed.
-- **Image normalization.** A large median filter is applied to L\*. The neighborhood is about 4% of the longest image side (54 × 54 on a 1360 × 1024 image). Subtracting that filtered image from L\* gives the difference image \(D\). Each pixel of \(D\) is converted to a standard score
+- **Image normalization.** A large median filter is applied to L\*. The neighborhood is about 4% of the longest image side (54 × 54 on a 1360 × 1024 image). Subtracting that filtered image from L\* gives the difference image D. Each pixel of D is converted to a standard score
 
   $$
   D_N = \frac{D - \mu_D}{\sigma_D},
   $$
 
-  where \(\mu_D\) and \(\sigma_D\) are the mean and standard deviation of \(D\). \(D_N\) is mapped onto the L\* range [0, 100]. The image is then converted back to sRGB. Hue and chroma stay unchanged.
-- **Lightness threshold.** Drusen sit at least one standard deviation above the mean of \(D_N\). Because \(D_N\) is already a standard score, that cutoff is \(D_N > 1\). Those pixels form the threshold mask \(M_T\).
-- **Retinal boundary.** A rim along the edge of the retina, 3% of the longest image side, is removed. The remaining field of view is the vignette mask \(M_V\).
-- **Optic nerve.** A disk centered on the optic nerve is turned off. Its radius is 10% of the longest image side. Pixels outside that disk form the mask \(M_{ON}\).
+  where μ<sub>D</sub> and σ<sub>D</sub> are the mean and standard deviation of D. D<sub>N</sub> is mapped onto the L\* range [0, 100]. The image is then converted back to sRGB. Hue and chroma stay unchanged.
+- **Lightness threshold.** Drusen sit at least one standard deviation above the mean of D<sub>N</sub>. Because D<sub>N</sub> is already a standard score, that cutoff is D<sub>N</sub> > 1. Those pixels form the threshold mask M<sub>T</sub>.
+- **Retinal boundary.** A rim along the edge of the retina, 3% of the longest image side, is removed. The remaining field of view is the vignette mask M<sub>V</sub>.
+- **Optic nerve.** A disk centered on the optic nerve is turned off. Its radius is 10% of the longest image side. Pixels outside that disk form the mask M<sub>ON</sub>.
 - **Candidate mask.** The drusen-candidate mask is the intersection of the three masks
 
-  $$
-  M_{DC} = M_T \cap M_V \cap M_{ON}.
-  $$
+  M<sub>DC</sub> = M<sub>T</sub> ∩ M<sub>V</sub> ∩ M<sub>ON</sub>
 
 
-Experimental analysis of the normalized lightness shows where drusen sit relative to other structures. In the histogram below, blood vessels fall below the mean, the retinal wall is centered near 0, and drusen begin at about one standard deviation above the mean. The threshold mask therefore keeps pixels with \(D_N > 1\). Counts in the figure are scaled so each class peaks at 1.
+Experimental analysis of the normalized lightness shows where drusen sit relative to other structures. In the histogram below, blood vessels fall below the mean, the retinal wall is centered near 0, and drusen begin at about one standard deviation above the mean. The threshold mask therefore keeps pixels with D<sub>N</sub> > 1. Counts in the figure are scaled so each class peaks at 1.
 
 ![Typical normalized L* histograms for an image with drusen. Blue is blood vessel, green is retinal wall, and black is drusen.](artifacts/experimental_analysis.png)
 
 
 The retinal field of view is found from the lightness channel. Pixels with L\* above 10 are kept. The black surround sits near 0, so this cutoff separates it from the retina. The largest connected component of those pixels is the retina, and its holes are filled so dark lesions inside the field of view stay included.
 
-The grids below show the image and the mask from each step. The first grid is the original image, the lightness channel, the median-filtered illumination, and the difference image \(D\). The second grid is the normalized image, the threshold mask \(M_T\) (\(D_N > 1\)), the field of view with the optic-nerve disk removed (\(M_V \cap M_{ON}\)), and the candidate mask \(M_{DC}\) overlaid on the fundus image.
+The grids below show the image and the mask from each step. The first grid is the original image, the lightness channel, the median-filtered illumination, and the difference image D. The second grid is the normalized image, the threshold mask M<sub>T</sub> (D<sub>N</sub> > 1), the field of view with the optic-nerve disk removed (M<sub>V</sub> ∩ M<sub>ON</sub>), and the candidate mask M<sub>DC</sub> overlaid on the fundus image.
 
 ![Original image, lightness channel, median blur, and difference image D.](artifacts/artifacts_generated_1.png)
 
