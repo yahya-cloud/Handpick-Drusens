@@ -20,6 +20,8 @@ Clicking a candidate that already has the selected label clears it. With **Lasso
 
 **Save** writes one PNG per image to `data/drusen_masks` and `data/non_drusen_masks`. Opening an image again reloads those masks.
 
+![Handpick Drusen GUI.](artifacts/gui.png)
+
 ## Optic disc center
 
 `preprocessing/locate_fovea_optic_disc.py` uses [fundus-image-toolbox](https://github.com/berenslab/fundus_image_toolbox) to locate the fovea and the optic disc. It writes those centers to `data/fovea.txt` and `data/optic_disc.txt`. Building drusen candidates reads the optic-disc center from `data/optic_disc.txt`.
