@@ -86,7 +86,6 @@ def save_masks(
             if disc_center is None:
                 raise KeyError(f"no optic disc center in {Path(optic_disc_path).name}")
             fov, candidates = detector.detect(image[..., :3], disc_center=disc_center)
-            candidates = skimage.morphology.remove_small_objects(candidates, max_size=5, connectivity=2)
             io.imsave(
                 output_dir / f"{path.stem}.png",
                 candidates.astype(np.uint8) * 255,
